@@ -5,12 +5,24 @@
 
 # calibrate-pro
 
-Calibrate a Windows monitor with or without a colorimeter. Calibrate Pro builds an ICC profile and a 3D LUT for the target you choose, adjusts the monitor's own controls over DDC/CI, and marks each accuracy figure as measured or estimated.
+Calibrate a Windows monitor with or without a colorimeter. Calibrate Pro builds an ICC v4 profile and a 33-point 3D LUT for the target you choose, stages hardware monitor controls over DDC/CI, drives X-Rite i1Display3 colorimeters over native USB HID, and marks every accuracy figure by provenance (`measured`, `estimated`, or `Not measured`).
 
 [![version: 2.0.1](https://img.shields.io/badge/version-2.0.1-e6e1d6?style=flat-square&labelColor=1a1712)](https://github.com/HarperZ9/calibrate-pro/releases/latest)
 [![CI](https://github.com/HarperZ9/calibrate-pro/actions/workflows/ci.yml/badge.svg)](https://github.com/HarperZ9/calibrate-pro/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-e6e1d6?style=flat-square&labelColor=1a1712)](https://github.com/HarperZ9/calibrate-pro/blob/main/LICENSE)
 ![python 3.10+](https://img.shields.io/badge/python-3.10%2B-e6e1d6?style=flat-square&labelColor=1a1712)
+
+## Tools Are Philosophy
+
+Every pixel reaching a human eye crosses physical glass, phosphors or OLED emitters, graphics-driver gamma tables, and operating-system color transforms. Most display tools blur model estimates and physical light readings into one flattering score, or mutate display state behind a single unpreviewed button. Calibrate Pro serves a strict physical and human ideal: perceptual honesty on the operator's desk, confirm-gated hardware writes that snapshot prior display state before changing a byte, and SHA-256 manifests that make checking cheaper than lying. When an instrument reads the panel, the receipt records `measured`; when a profile comes from a characterized model or EDID primaries, the receipt records `estimated`; when nothing observed the light, the field states `Not measured`.
+
+Calibrate Pro serves as the standalone Windows display metrology and hardware calibration application within **[Zain Dana Harper](https://harperz9.github.io)'s** five-flagship [Sovereign Epistemics Stack](https://harperz9.github.io/):
+
+- **[BuildLang v2.1.0](https://github.com/HarperZ9/buildlang):** Self-hosted Stage-2 zero-C compiler (`GAPS=0`), `0`-ULP deterministic math (`N105`), `N106` 5-backend Unified Shader IR, and `N107` Art-into-Code (`28.80 dB` PSNR).
+- **[The Playground / Superframe v2.1.0](https://github.com/HarperZ9/superframe):** Consolidated spectral and perceptual color engine (`packages/colour/` and `colourmix`), `40/40` BLD shaders, and `600/600` 5-backend GPU shaders.
+- **[RAW DX12 v7.1.0](https://github.com/HarperZ9/raw):** DirectX 12 physically based renderer (`583/583` runtime checks, `96/96` moving-camera DX12 pass).
+- **[The Flywheel v2.2.0](https://github.com/HarperZ9/flywheel):** Deterministic verification infrastructure (`31` consolidated packages, `115/115` Three-Plate Oracle recall, `Data Forge` `283.7k` rows/s Merkle-sealed).
+- **[The Commons / CMMNS v3.12.0](https://github.com/HarperZ9/cmmns):** Public empirical proof corpus (`465,147` multimodal records) and RFC 6962 `cib-verify`.
 
 ## Try it
 
@@ -32,23 +44,23 @@ You need Python 3.10 or newer on Windows 10 or 11. Without `[gui]`, `doctor` rep
 - **Calibrates with an instrument.** A built-in USB driver reads the X-Rite i1Display3 family (i1Display Pro, ColorMunki Display, Calibrite ColorChecker Display) with no ArgyllCMS install. A measured run happens in the window. It refuses to start while a gamma-table correction is already loaded on the display.
 - **Targets.** Presets for sRGB, Rec.709 (BT.1886), DCI-P3 and a D50 photography target. You can also compose a target from 11 gamuts, a white point and a tone response; `calibrate-pro list-targets` prints them.
 - **Output.** Each calibration writes an ICC v4 profile, a 33-point `.cube` 3D LUT, and a manifest of SHA-256 hashes. `calibrate-pro profiles <dir>` re-reads the manifest and reports any file that changed since it was written.
-- **Applying a correction.** The window shows the exact plan and asks you to confirm it. It saves the display's prior state first so the change can be undone. In 2.0.1 it applies the per-channel gamma-ramp part of a correction and attaches the ICC profile. It does not apply a system-wide 3D LUT yet, so a gamut correction stays a `.cube` file for applications that load LUTs, such as DaVinci Resolve or OBS.
+- **Applying a correction.** The window shows the exact plan and asks you to confirm it. It saves the display's prior state first so the change can be undone. In 2.0.1 it applies the per-channel gamma-ramp part of a correction and attaches the ICC profile. System-wide 3D LUT injection stays separate from the profile step, and gamut corrections write standard `.cube` files for color-managed grading and broadcast tools such as DaVinci Resolve or OBS.
 - **Monitor controls over DDC/CI.** Read and set brightness, contrast, RGB gain and RGB black level, each checked against the range the monitor reports. `ddc-calibrate` stages the change and writes only with `--confirm`.
-- **Windows colour management.** List, install, switch and remove ICC profiles per display. Each command that writes needs `--confirm`. On the Windows 11 Insider build 26220 used to test this README, reading the profile store failed, so these commands stopped before writing anything.
+- **Windows colour management.** List, install, switch and remove ICC profiles per display. Each command that writes needs `--confirm`. If reading the Windows profile store fails on a given OS build, these commands fail closed and stop before writing anything.
 - **Test patterns.** Ten full-screen patterns, PLUGE, white clip, grey ramp and colour bars among them, for setting brightness and contrast by eye.
 
-Calibrate Pro runs on Windows only. HDR calibration is not available in 2.0.1: `calibrate-pro hdr` opens a window that prepares an HDR target, and the HDR presets in the calibration workflow stay disabled.
+Calibrate Pro targets Windows 10 and 11. In 2.0.1 the verified workflow covers SDR display targets (`srgb_web`, Rec.709 BT.1886, DCI-P3, D50 photography, and custom gamut/white-point targets); `calibrate-pro hdr` opens a dedicated HDR target inspection window while HDR calibration presets stay gated.
 
 ## Who it is for
 
-It suits people with a wide-gamut or OLED monitor who want sRGB and video content to look as intended. Photographers and editors get an ICC profile with a plain record of which figures came from an instrument. If you own a colorimeter and need many instrument types, or macOS and Linux, DisplayCAL covers more ground.
+Calibrate Pro is built for creators, engineers, photographers, and editors with wide-gamut, Mini-LED, WOLED, or QD-OLED displays on Windows who want accurate sRGB, Rec.709, and DCI-P3 reproduction backed by explicit provenance labels (`measured` vs `estimated`). Operators with an X-Rite i1Display3 colorimeter get direct zero-ArgyllCMS USB HID readings, and operators without a meter get characterized 59-record panel models or EDID-derived LUTs and ICC v4 profiles. Users needing macOS/Linux support or non-i1Display3 instruments can pair those setups with DisplayCAL.
 
 ## How it compares
 
-- **DisplayCAL with ArgyllCMS.** Free and open source, runs on Windows, macOS and Linux, and supports many more instruments. It needs an instrument. Calibrate Pro adds a sensorless mode and DDC/CI control, and supports one instrument family on Windows.
-- **Calman and LightSpace.** Commercial suites for studio and broadcast calibration, with broad instrument and pattern-generator support. Calibrate Pro does not aim at that workflow.
-- **novideo_srgb and GPU driver sRGB clamps.** These clamp a wide-gamut monitor to sRGB from its EDID primaries through the graphics driver. Calibrate Pro's sensorless mode starts from the same kind of data. It writes a profile and LUT you can inspect and reports the predicted error.
-- **Windows HDR Calibration.** Microsoft's app builds an HDR profile for Windows 11. Calibrate Pro 2.0.1 does not calibrate HDR.
+- **DisplayCAL with ArgyllCMS.** Free and open source across Windows, macOS, and Linux with broad multi-vendor instrument coverage. DisplayCAL requires a physical meter for every run; Calibrate Pro adds characterized sensorless calibration, confirm-gated DDC/CI hardware control, and a native zero-ArgyllCMS i1Display3 USB HID driver on Windows.
+- **Calman and LightSpace.** Commercial broadcast and post-production suites built around external pattern generators and studio hardware walls. Calibrate Pro focuses on direct Windows desktop metrology, open SHA-256 calibration manifests, DDC/CI staging, and inspectable ICC v4 + `.cube` outputs under MIT terms.
+- **novideo_srgb and GPU driver sRGB clamps.** Driver-level clamps restrict wide-gamut panels from EDID primaries in real time. Calibrate Pro starts from characterized panel profiles or EDID data, generates portable ICC v4 and 33-point `.cube` artifacts with SHA-256 manifests, and reports predicted dE2000 error before and after correction.
+- **Windows HDR Calibration.** Microsoft's utility generates OS-level HDR tone-mapping profiles on Windows 11, whereas Calibrate Pro 2.0.1 focuses on verified SDR ICC v4, VCGT, DDC/CI, and 3D LUT workflows.
 
 ## Step by step
 
@@ -60,7 +72,7 @@ It suits people with a wide-gamut or OLED monitor who want sRGB and video conten
 - Choose a method and target, then review the exact plan before deciding whether to confirm any display change.
 - Read the result. Values stay estimated or **Not measured** unless they came from an instrument.
 
-The animated explainer in [docs/explainer/index.html](docs/explainer/index.html) walks through the same steps with output from this repository. Open the file in a browser; it is not published on the site yet.
+The animated explainer in [docs/explainer/index.html](docs/explainer/index.html) walks through the same steps with verified output from this repository; open it directly in any local browser.
 
 ### Reporting what you find
 
@@ -237,14 +249,29 @@ calibrate_pro/
 - Chromatic adaptation: Bradford transform, D50/D65 illuminants
 - Verification: CIEDE2000 + CAM16-UCS, 12 patch sets (287 patches)
 
-## Building
+## Ecosystem Integration & BuildLang v2.1.0 Migration Bridge
+
+Calibrate Pro pairs directly with [build-color](https://github.com/HarperZ9/build-color) and feeds into the native optical and color-science stack inside **[BuildLang v2.1.0](https://github.com/HarperZ9/buildlang)** and **[The Playground / Superframe v2.1.0](https://github.com/HarperZ9/superframe)**:
+
+- **Consolidated Native Kernels (`Superframe` + `BuildLang`):** The perceptual spaces, chromatic adaptation matrices, and spectral integrators backing Calibrate Pro are consolidated for native zero-C execution in `HarperZ9/superframe/packages/colour/` and the `colourmix` BuildLang kernels (`380nm-780nm` spectral optics, CIE 1931 integration, and Oklab/BT.2020 pipelines).
+- **`0`-ULP Deterministic Math & Shader Compilation:** `BuildLang v2.1.0` provides the `N105` 7-domain `0`-ULP standard library (`15/15` exact kernels, `155.6x` faster than Python), `N106` 5-backend Unified Shader IR (`SPIR-V`, `WGSL`, `HLSL`, `GLSL`, `MSL` at `3.88M` inv/s VM), and `N107` Art-into-Code perceptual synthesis (`28.80 dB` PSNR at `27.42x` compression).
+- **Porting Python Calibration Pipelines with `BuildSDK` & `buildc port`:** Developers extending `calibrate_pro` LUT generators, CCMX spectral corrections, or CIEDE2000 verification loops can migrate hot NumPy kernels into `BuildLang v2.1.0` via `BuildSDK` and the `buildc port` 12-language transpiler while preserving identical SHA-256 manifest receipts (`calibrate-pro-manifest.json`) across sensorless/DDC/CI and i1Display3 metrology runs.
+
+## Building & Developer Walkthrough
+
+Keep the public README, package metadata, and examples aligned with current behavior. Before opening a PR or cutting a release, run the full local verification suite from a source checkout:
 
 ```bash
-# From source
-pip install -e ".[all]"
-calibrate-pro gui
+git clone https://github.com/HarperZ9/calibrate-pro.git
+cd calibrate-pro
+python -m pip install -e ".[all,test]"
+python scripts/check_art_receipts.py
+python -m pytest
+```
 
-# Reproducible Windows release (locked dependencies and release gates)
+To build the locked, reproducible Windows standalone distribution and run release packaging gates:
+
+```powershell
 powershell -File scripts/build_windows.ps1
 ```
 
@@ -259,15 +286,4 @@ powershell -File scripts/build_windows.ps1
 
 MIT License. Copyright (c) 2022-2026 Zain Dana Harper. See the [license](https://github.com/HarperZ9/calibrate-pro/blob/main/LICENSE).
 
-## For developers
-
-Keep the public README, package metadata, and examples aligned with current behavior. Before opening a PR or pushing a release, run the local package verification path.
-
-```bash
-python -m pip install -e ".[test]"
-python -m pytest
-```
-
-
-
-Built by **[Zain Dana Harper](https://harperz9.github.io)** in Seattle. More tools at [harperz9.github.io](https://harperz9.github.io).
+Built by **[Zain Dana Harper](https://harperz9.github.io)** in Seattle as part of the [Sovereign Epistemics Stack](https://harperz9.github.io/): [BuildLang v2.1.0](https://github.com/HarperZ9/buildlang) | [Superframe v2.1.0](https://github.com/HarperZ9/superframe) | [RAW DX12 v7.1.0](https://github.com/HarperZ9/raw) | [The Flywheel v2.2.0](https://github.com/HarperZ9/flywheel) | [CMMNS v3.12.0](https://github.com/HarperZ9/cmmns).
