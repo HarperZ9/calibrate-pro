@@ -1,7 +1,14 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HarperZ9/calibrate-pro/v2.0.1/docs/art/hero-dark.svg">
-  <img src="https://raw.githubusercontent.com/HarperZ9/calibrate-pro/v2.0.1/docs/art/hero-light.svg" alt="calibrate-pro: display calibration for Windows. Parallel rays pass through a lens drawn in fine lines, gather at a bright core and spread out past it." width="100%">
-</picture>
+<p align="center">
+  <a href="https://harperz9.github.io/">
+    <img src="docs/media/banner-calibrate-pro.svg" alt="calibrate-pro: Windows display calibration, ICC profile builder, and 3D LUT generator." width="100%">
+  </a>
+</p>
+
+<p align="center">
+  Part of the <a href="https://harperz9.github.io/">HarperZ9 five-flagship ecosystem</a> |
+  Flagship: <a href="https://github.com/HarperZ9/superframe">Superframe (The Playground)</a> |
+  <a href="docs/media/ecosystem-plate.svg">Ecosystem architecture plate</a>
+</p>
 
 # calibrate-pro
 
